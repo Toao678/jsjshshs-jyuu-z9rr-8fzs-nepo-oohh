@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<title>客服跳转测试 · 千友预测</title>
+<style>
+  :root{
+    --primary:#4f7cff; --green:#35d49a; --gold:#ffc857; --danger:#ff5c7a;
+    --smooth:cubic-bezier(.2,.8,.2,1);
+  }
+  [data-theme="dark"]{
+    --bg:#151a24; --text:#d7dff0; --strong:#eef2fb; --muted:#7f8aa3;
+    --card:rgba(255,255,255,.04); --border:rgba(255,255,255,.08);
+    --surface:#1a2030; --input:rgba(255,255,255,.05);
+    --gold-bg:rgba(255,200,87,.10); --gold-line:rgba(255,200,87,.3);
+  }
+  [data-theme="light"]{
+    --bg:#eef1f7; --text:#2c3446; --strong:#101728; --muted:#616c83;
+    --card:rgba(255,255,255,.8); --border:rgba(20,32,64,.08);
+    --surface:#fff; --input:rgba(20,32,64,.04);
+    --gold-bg:rgba(255,180,40,.12); --gold-line:rgba(220,150,20,.32);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--text);min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+    font-size:14px;line-height:1.55;transition:background-color .3s,color .3s;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(560px 280px at 30% 0%,rgba(255,200,87,.10),transparent 70%);
+  }
+  .wrap{max-width:430px;margin:0 auto;padding:18px 14px 40px;position:relative}
+
+  .top{display:flex;align-items:center;gap:9px;margin-bottom:16px}
+  .logo{
+    width:36px;height:36px;border-radius:10px;flex:none;
+    background:linear-gradient(135deg,#ffd77a,#e8a52c);color:#3a2a06;
+    font-weight:800;display:flex;align-items:center;justify-content:center;
+  }
+  .top b{display:block;font-size:14px;color:var(--strong);line-height:1.25}
+  .top span{font-size:10px;color:var(--muted)}
+  .tbtn{
+    margin-left:auto;border:1px solid var(--border);background:var(--input);color:var(--muted);
+    font-size:11px;padding:6px 10px;border-radius:8px;cursor:pointer;font-family:inherit;
+  }
+
+  .notice{
+    background:var(--gold-bg);border:1px solid var(--gold-line);border-radius:12px;
+    padding:11px 13px;font-size:11px;line-height:1.75;color:var(--text);margin-bottom:14px;
+  }
+  .notice b{color:var(--strong)}
+  .notice code{
+    font-family:ui-monospace,Menlo,monospace;font-size:10.5px;
+    background:rgba(127,138,163,.16);padding:1px 5px;border-radius:4px;
+  }
+
+  .cs-card{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;
+    padding:16px;margin-bottom:12px;
+  }
+  .cs-head{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+  .ava{
+    width:46px;height:46px;border-radius:13px;flex:none;
+    background:linear-gradient(135deg,#ffd77a,#eaa32a);color:#3a2a06;
+    font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .cs-head b{display:block;font-size:15px;color:var(--strong)}
+  .st{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted);margin-top:2px}
+  .st i{width:6px;height:6px;border-radius:50%;background:var(--green)}
+
+  .main-btn{
+    width:100%;border:none;cursor:pointer;font-family:inherit;
+    background:linear-gradient(135deg,#ffd77a,#eaa32a);color:#3a2a06;
+    font-size:15px;font-weight:800;padding:15px;border-radius:13px;
+    box-shadow:0 8px 22px rgba(220,150,20,.3);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .15s var(--smooth);
+  }
+  .main-btn:active{transform:scale(.98)}
+  .main-btn svg{width:19px;height:19px}
+  .sub{font-size:10px;color:var(--muted);text-align:center;margin-top:9px;line-height:1.7}
+
+  .row{display:flex;gap:8px;margin-top:11px}
+  .sbtn{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+    background:var(--input);border:1px solid var(--border);color:var(--text);
+    font-size:11.5px;padding:10px 6px;border-radius:10px;cursor:pointer;font-family:inherit;
+  }
+  .sbtn:active{background:var(--gold-bg)}
+  .sbtn svg{width:13px;height:13px;color:var(--muted)}
+
+  /* 状态条 */
+  .state{
+    display:flex;align-items:flex-start;gap:9px;
+    padding:12px 13px;border-radius:12px;margin-bottom:12px;font-size:11.5px;line-height:1.7;
+  }
+  .state .ic{flex:none;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+  .state.idle{background:var(--input);border:1px solid var(--border);color:var(--muted)}
+  .state.idle .ic{background:rgba(127,138,163,.2);color:var(--muted)}
+  .state.ok{background:rgba(53,212,154,.10);border:1px solid rgba(53,212,154,.32);color:var(--text)}
+  .state.ok .ic{background:var(--green);color:#0b2e20}
+  .state.warn{background:var(--gold-bg);border:1px solid var(--gold-line);color:var(--text)}
+  .state.warn .ic{background:var(--gold);color:#3a2a06}
+  .state.err{background:rgba(255,92,122,.09);border:1px solid rgba(255,92,122,.3);color:var(--text)}
+  .state.err .ic{background:var(--danger);color:#fff}
+  .state b{color:var(--strong)}
+  .state .act{
+    display:inline-block;margin-top:7px;border:none;font-family:inherit;cursor:pointer;
+    background:var(--strong);color:var(--surface);font-size:11px;font-weight:700;
+    padding:6px 12px;border-radius:7px;
+  }
+  [data-theme="dark"] .state.warn .act{background:var(--gold);color:#2a1e05}
+
+  /* 诊断 */
+  .dbg{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--card)}
+  .dbg-head{
+    display:flex;align-items:center;gap:6px;padding:11px 13px;cursor:pointer;
+    font-size:11.5px;color:var(--muted);
+  }
+  .dbg-head b{color:var(--text);font-weight:600;font-size:11.5px}
+  .dbg-head i{margin-left:auto;font-style:normal;transition:transform .2s}
+  .dbg.open .dbg-head i{transform:rotate(180deg)}
+  .dbg-body{display:none;padding:0 13px 13px;font-size:10.5px;line-height:1.9;color:var(--muted)}
+  .dbg.open .dbg-body{display:block}
+  .kv{display:flex;gap:6px;margin-bottom:3px}
+  .kv em{font-style:normal;flex:none;width:62px;color:var(--muted)}
+  .kv span{flex:1;min-width:0;word-break:break-all;color:var(--text);font-family:ui-monospace,Menlo,monospace;font-size:10px}
+  .log{
+    margin-top:9px;background:var(--input);border-radius:8px;padding:9px 10px;
+    font-family:ui-monospace,Menlo,monospace;font-size:10px;line-height:1.85;
+    max-height:190px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;color:var(--text);
+  }
+  .dbg-btns{display:flex;gap:7px;margin-top:9px}
+  .mini{
+    flex:1;border:1px solid var(--border);background:var(--input);color:var(--text);
+    font-size:10.5px;padding:7px;border-radius:8px;cursor:pointer;font-family:inherit;
+  }
+
+  .toast{
+    position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);
+    background:rgba(20,26,40,.95);color:#fff;font-size:12px;padding:9px 16px;border-radius:20px;
+    opacity:0;pointer-events:none;transition:.26s var(--smooth);z-index:120;white-space:nowrap;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="logo">千</div>
+    <div>
+      <b>客服跳转测试</b>
+      <span>千友预测 · 仅测试，不是正式页</span>
+    </div>
+    <button class="tbtn" onclick="toggleTheme()">深/浅</button>
+  </div>
+
+  <div class="notice">
+    <b>这是测试页。</b>点下面的按钮，看能不能正常打开旺商聊并停在我的会话页。<br>
+    当前 UID：<code id="uidTxt">—</code>　下载站：<code id="dlTxt">—</code><br>
+    测完把下方「诊断信息」复制给我，我按结果决定上线版怎么写。
+  </div>
+
+  <div class="cs-card">
+    <div class="cs-head">
+      <div class="ava">客</div>
+      <div>
+        <b>千友客服</b>
+        <div class="st"><i></i>点击下方按钮直接进入会话</div>
+      </div>
+    </div>
+
+    <button class="main-btn" onclick="contact()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-2.9-.4L3 21l1.6-4.6A8.3 8.3 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/>
+      </svg>
+      联系客服（打开旺商聊）
+    </button>
+
+    <div class="sub">没有装旺商聊也能点，页面会提示你下载</div>
+
+    <div class="row">
+      <button class="sbtn" onclick="copyId()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        复制客服号
+      </button>
+      <button class="sbtn" onclick="dl()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
+        下载旺商聊
+      </button>
+    </div>
+  </div>
+
+  <div class="state idle" id="state">
+    <span class="ic">·</span>
+    <div id="stateTxt">还没测。点上面的按钮开始。</div>
+  </div>
+
+  <div class="dbg" id="dbg">
+    <div class="dbg-head" onclick="document.getElementById('dbg').classList.toggle('open')">
+      <b>诊断信息</b><i>⌄</i>
+    </div>
+    <div class="dbg-body">
+      <div class="kv"><em>唤起链接</em><span id="kvScheme">—</span></div>
+      <div class="kv"><em>浏览器</em><span id="kvUa">—</span></div>
+      <div class="kv"><em>环境</em><span id="kvEnv">—</span></div>
+      <div class="kv"><em>结果</em><span id="kvResult">未测试</span></div>
+      <div class="log" id="log">等待操作…</div>
+      <div class="dbg-btns">
+        <button class="mini" onclick="copyDiag()">复制诊断信息</button>
+        <button class="mini" onclick="resetLog()">清空</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 配置 ================= */
+var CS = {
+  /* 唤起：uid 是旺商聊账号内部 ID */
+  scheme: 'wangwang://opt?uid=373494538',
+  /* 下载站 */
+  download: 'https://www.wwtalk.site',
+  /* 给用户手动搜索的号码：先用 uid，若在 App 里搜不到，换成个人资料页显示的旺商聊号 */
+  displayId: '373494538'
+};
+
+/* ================= 环境判断 ================= */
+var UA = navigator.userAgent || '';
+var isWX   = /MicroMessenger/i.test(UA);
+var isQQ   = /\sQQ\/|QQBrowser/i.test(UA) && !isWX;
+var isIOS  = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var isAnd  = /Android/i.test(UA);
+
+/* ================= 日志 ================= */
+var LOG = [];
+function log(msg){
+  var t = new Date();
+  var hh = String(t.getHours()).padStart(2,'0');
+  var mm = String(t.getMinutes()).padStart(2,'0');
+  var ss = String(t.getSeconds()).padStart(2,'0');
+  LOG.push(hh + ':' + mm + ':' + ss + '  ' + msg);
+  var el = document.getElementById('log');
+  el.textContent = LOG.join('\n');
+  el.scrollTop = el.scrollHeight;
+}
+function resetLog(){
+  LOG = [];
+  document.getElementById('log').textContent = '等待操作…';
+  setState('idle','还没测。点上面的按钮开始。');
+  document.getElementById('kvResult').textContent = '未测试';
+}
+function copyDiag(){
+  var txt = [
+    '【客服跳转测试结果】',
+    '时间：' + new Date().toLocaleString('zh-CN'),
+    '唤起链接：' + CS.scheme,
+    '下载站：' + CS.download,
+    '环境：' + envText(),
+    '结果：' + document.getElementById('kvResult').textContent,
+    '系统：' + (isIOS ? 'iOS' : isAnd ? 'Android' : '其它'),
+    '浏览器UA：' + UA,
+    '',
+    '— 操作记录 —',
+    LOG.join('\n')
+  ].join('\n');
+  copyText(txt, '诊断信息已复制');
+}
+
+function envText(){
+  if (isWX) return '微信内置浏览器（会拦跳转）';
+  if (isQQ) return 'QQ 内置浏览器（会拦跳转）';
+  if (isIOS) return 'iOS 系统浏览器';
+  if (isAnd) return 'Android 浏览器';
+  return '电脑浏览器（无法唤起 App）';
+}
+
+/* ================= 状态条 ================= */
+function setState(kind, html, actionHtml){
+  var el = document.getElementById('state');
+  el.className = 'state ' + kind;
+  var icon = kind === 'ok' ? '✓' : kind === 'warn' ? '!' : kind === 'err' ? '×' : '·';
+  el.querySelector('.ic').textContent = icon;
+  document.getElementById('stateTxt').innerHTML = html + (actionHtml || '');
+}
+
+/* ================= 主流程 ================= */
+var trying = false;
+var timer = null;
+var lastResult = '';
+
+function contact(){
+  log('点击「联系客服」');
+
+  if (isWX || isQQ){
+    log('检测到内置浏览器，尝试跳转会被拦截，直接给指引');
+    lastResult = '被微信/QQ 拦截，未跳转';
+    document.getElementById('kvResult').textContent = lastResult;
+    setState('warn',
+      '<b>你现在是在' + (isWX ? '微信' : 'QQ') + '里打开的。</b><br>' +
+      '微信会拦截所有外部 App 跳转，点了不会有任何反应，这不是页面坏了。<br>' +
+      '点右上角「···」→「在浏览器打开」，再点一次客服按钮。',
+      '<br><button class="act" onclick="copyText(location.href,\'网址已复制\')">复制网址</button>'
+    );
+    return;
+  }
+
+  if (!isIOS && !isAnd){
+    log('电脑浏览器，自定义协议无法唤起');
+    lastResult = '电脑端无法唤起';
+    document.getElementById('kvResult').textContent = lastResult;
+    setState('warn',
+      '<b>电脑上点这个按钮不会有反应。</b><br>请用手机打开本页测试；正式版在电脑端会显示二维码给手机扫。',
+      '<br><button class="act" onclick="copyText(location.href,\'网址已复制，发到手机上打开\')">复制网址</button>'
+    );
+    return;
+  }
+
+  attempt();
+}
+
+function attempt(){
+  trying = true;
+  var t0 = Date.now();
+  log('执行跳转：' + CS.scheme);
+
+  setState('idle','正在尝试打开旺商聊…<br><span style="font-size:10px;color:var(--muted)">如果弹出「Safari 无法打开该页面」，说明手机没装这个 App</span>');
+
+  /* 监听是否切到后台：切走 = App 被拉起 = 成功 */
+  function onHide(){
+    if (document.hidden || document.visibilityState === 'hidden'){
+      if (!trying) return;
+      trying = false;
+      if (timer) { clearTimeout(timer); timer = null; }
+      var ms = Date.now() - t0;
+      log('页面已切到后台（' + ms + 'ms），判定唤起成功');
+      lastResult = '唤起成功（' + ms + 'ms）';
+      document.getElementById('kvResult').textContent = lastResult;
+      setState('ok','<b>已经唤起旺商聊。</b><br>回到 App 看看是不是停在了我的会话页。');
+    }
+  }
+  document.addEventListener('visibilitychange', onHide);
+  window.addEventListener('blur', function(){
+    if (!trying) return;
+    /* 部分浏览器只触发 blur，不触发 visibilitychange */
+    setTimeout(function(){
+      if (trying && document.hidden){
+        log('窗口失焦且页面隐藏，判定唤起成功');
+        trying = false;
+        if (timer) { clearTimeout(timer); timer = null; }
+        lastResult = '唤起成功（blur 判定）';
+        document.getElementById('kvResult').textContent = lastResult;
+        setState('ok','<b>已经唤起旺商聊。</b><br>回到 App 看看是不是停在了我的会话页。');
+      }
+    }, 300);
+  }, { once: true });
+
+  /* 1.6 秒没切走 = 没装或跳转被拦 */
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(function(){
+    if (!trying) return;
+    if (document.hidden || document.visibilityState === 'hidden') return;
+    trying = false;
+    log('1.6 秒内页面未切走，判定未安装或跳转失败');
+    lastResult = '未唤起（可能没装旺商聊）';
+    document.getElementById('kvResult').textContent = lastResult;
+    setState('err',
+      '<b>没有跳过去，可能没装旺商聊。</b><br>' +
+      '先点「下载旺商聊」装好，回来再点一次；装完还是不行，就复制客服号在 App 里手动搜。',
+      '<br><button class="act" onclick="dl()">下载旺商聊</button>'
+    );
+  }, 1600);
+
+  /* 必须在点击的同步调用栈里执行，iOS 才认这是用户手势 */
+  try {
+    location.href = CS.scheme;
+  } catch (e) {
+    log('跳转抛错：' + e.message);
+  }
+}
+
+function dl(){
+  log('打开下载站：' + CS.download);
+  window.open(CS.download, '_blank');
+}
+
+function copyId(){
+  log('复制客服号：' + CS.displayId);
+  copyText(CS.displayId, '客服号已复制：' + CS.displayId);
+}
+
+/* ================= 工具 ================= */
+function copyText(txt, tip){
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    toast(ok ? tip : '复制失败，请长按选中');
+  }
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(function(){ toast(tip); }, fallback);
+  } else {
+    fallback();
+  }
+}
+
+var tt = null;
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  if (tt) clearTimeout(tt);
+  tt = setTimeout(function(){ el.classList.remove('on'); }, 2000);
+}
+
+function toggleTheme(){
+  var h = document.documentElement;
+  h.setAttribute('data-theme', h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+}
+
+/* ================= 初始化 ================= */
+document.getElementById('uidTxt').textContent = CS.scheme.split('uid=')[1];
+document.getElementById('dlTxt').textContent = CS.download.replace(/^https?:\/\//,'');
+document.getElementById('kvScheme').textContent = CS.scheme;
+document.getElementById('kvUa').textContent = UA;
+document.getElementById('kvEnv').textContent = envText();
+log('页面已加载');
+log('环境：' + envText());
+
+/* 微信里一进来就先把话说清楚，别等用户点 */
+if (isWX || isQQ){
+  setState('warn',
+    '<b>你现在是在' + (isWX ? '微信' : 'QQ') + '里打开的。</b><br>' +
+    '这个环境点按钮不会有反应，要先点右上角「···」→「在浏览器打开」。',
+    '<br><button class="act" onclick="copyText(location.href,\'网址已复制\')">复制网址</button>'
+  );
+}
+</script>
+</body>
+</html>
